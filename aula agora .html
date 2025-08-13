@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blue Scan - Monitoramento Praiano</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Login Screen */
+.login-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1001;
+    padding: 2rem;
+    opacity: 0;
+    animation: fadeIn 1s ease-in-out forwards;
+}
+
+.login-container {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 400px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transform: translateY(30px);
+    animation: slideUp 1s ease-out forwards;
+}
+
+@keyframes slideUp {
+    to {
+        transform: translateY(0);
+    }
+}
+
+.login-logo {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #C8A951;
+    margin-bottom: 0.5rem;
+    animation: logoGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes logoGlow {
+    from { text-shadow: 0 0 20px rgba(200, 169, 81, 0.5); }
+    to { text-shadow: 0 0 30px rgba(200, 169, 81, 0.8); }
+}
+
+.login-subtitle {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 2rem;
+    font-size: 1rem;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.login-input {
+    padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-family: inherit;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.login-input:focus {
+    outline: none;
+    border-color: #C8A951;
+    box-shadow: 0 0 15px rgba(200, 169, 81, 0.3);
+}
+
+.login-input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.login-btn {
+    padding: 1rem;
+    background: #C8A951;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+}
+
+.login-btn:hover {
+    background: #b8994a;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(200, 169, 81, 0.4);
+}
+
+.register-link {
+    text-align: center;
+    margin-top: 1rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.register-link a {
+    color: #C8A951;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+
+/* Loading Screen */
+.loading-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1e3c72 100%);
+    background-size: 400% 400%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1002;
+    animation: gradientShift 3s ease-in-out infinite;
+    overflow: hidden;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.loading-screen::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 80%, rgba(200, 169, 81, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(200, 169, 81, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+    animation: floatingBubbles 4s ease-in-out infinite;
+}
+
+@keyframes floatingBubbles {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(180deg); }
+}
+
+.loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+    position: relative;
+}
+
+.loading-logo {
+    font-size: 4rem;
+    font-weight: 700;
+    color: #C8A951;
+    margin-bottom: 1rem;
+    animation: logoFloat 2s ease-in-out infinite;
+    text-shadow: 0 0 30px rgba(200, 169, 81, 0.5);
+    position: relative;
+}
+
+.loading-logo::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120%;
+    height: 120%;
+    border: 2px solid rgba(200, 169, 81, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: ripple 2s ease-out infinite;
+}
+
+@keyframes logoFloat {
+    0%, 100% { 
+        transform: translateY(0px) scale(1);
+        text-shadow: 0 0 30px rgba(200, 169, 81, 0.5);
+    }
+    50% { 
+        transform: translateY(-15px) scale(1.05);
+        text-shadow: 0 0 40px rgba(200, 169, 81, 0.8);
+    }
+}
+
+@keyframes ripple {
+    0% {
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.5);
+        opacity: 0;
+    }
+}
+
+.loading-subtitle {
+    font-size: 1.3rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 2rem;
+    text-align: center;
+    animation: textGlow 2s ease-in-out infinite alternate;
+    font-weight: 500;
+}
+
+@keyframes textGlow {
+    from { 
+        opacity: 0.8;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+    to { 
+        opacity: 1;
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+    }
+}
+
+.loading-progress {
+    width: 300px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    position: relative;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.loading-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #C8A951 0%, #FFDC00 50%, #C8A951 100%);
+    background-size: 200% 100%;
+    border-radius: 10px;
+    width: 0%;
+    animation: shimmerBar 2s ease-in-out infinite;
+    box-shadow: 0 0 15px rgba(200, 169, 81, 0.6);
+}
+
+@keyframes shimmerBar {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.loading-percentage {
+    color: #C8A951;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+}
+
+.loading-steps {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 60px;
+}
+
+.loading-step {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: stepFadeIn 0.5s ease-out forwards;
+    text-align: center;
+    font-weight: 500;
+}
+
+.loading-step.active {
+    color: #C8A951;
+    opacity: 1;
+    transform: translateY(0);
+    text-shadow: 0 0 10px rgba(200, 169, 81, 0.5);
+}
+
+@keyframes stepFadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.loading-waves {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100px;
+    background: linear-gradient(90deg, transparent, rgba(200, 169, 81, 0.1), transparent);
+    animation: waveMove 3s ease-in-out infinite;
+}
+
+.loading-waves::before,
+.loading-waves::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath d='M0,60 C300,120 900,0 1200,60 L1200,120 L0,120 Z' fill='rgba(200,169,81,0.1)'/%3E%3C/svg%3E") repeat-x;
+    animation: wave 4s linear infinite;
+}
+
+.loading-waves::after {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath d='M0,80 C300,20 900,100 1200,80 L1200,120 L0,120 Z' fill='rgba(200,169,81,0.05)'/%3E%3C/svg%3E") repeat-x;
+    animation: wave 6s linear infinite reverse;
+    opacity: 0.5;
+}
+
+@keyframes wave {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+@keyframes waveMove {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.loading-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(200, 169, 81, 0.6);
+    border-radius: 50%;
+    animation: particleFloat 8s linear infinite;
+}
+
+@keyframes particleFloat {
+    0% {
+        transform: translateY(100vh) translateX(0px) scale(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-100px) translateX(100px) scale(0);
+        opacity: 0;
+    }
+}
+
+/* Header */
+.header {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 1rem;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    display: none;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #C8A951;
+}
+
+.header-buttons {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.profile-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: none;
+    padding: 0.5rem;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.profile-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.report-btn {
+    background: #C8A951;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.report-btn:hover {
+    background: #b8994a;
+    transform: translateY(-2px);
+}
+
+/* Beach Map Styles */
+.map-container {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    height: 500px;
+    position: relative;
+    overflow: hidden;
+    perspective: 1000px;
+}
+
+.map-title {
+    color: #C8A951;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.beach-map {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+    transform-style: preserve-3d;
+    transform: rotateX(45deg) rotateY(-10deg);
+    background: linear-gradient(135deg, 
+        #001f3f 0%,     /* Deep ocean */
+        #0074D9 20%,    /* Deep water */
+        #39CCCC 40%,    /* Medium water */
+        #7FDBFF 60%,    /* Shallow water */
+        #FFDC00 80%,    /* Beach sand */
+        #2ECC40 90%,    /* Vegetation */
+        #3D9970 100%    /* Land */
+    );
+    box-shadow: 
+        0 20px 40px rgba(0,0,0,0.3),
+        inset 0 0 50px rgba(255,255,255,0.1);
+    animation: oceanWaves 4s ease-in-out infinite;
+}
+
+@keyframes oceanWaves {
+    0%, 100% { 
+        background: linear-gradient(135deg, 
+            #001f3f 0%, #0074D9 20%, #39CCCC 40%, 
+            #7FDBFF 60%, #FFDC00 80%, #2ECC40 90%, #3D9970 100%);
+    }
+    50% { 
+        background: linear-gradient(135deg, 
+            #002a5c 0%, #0080e6 20%, #4dd9d9 40%, 
+            #8ce6ff 60%, #ffe619 80%, #33d94d 90%, #47a67d 100%);
+    }
+}
+
+.beach-map:active {
+    cursor: grabbing;
+}
+
+.beach-map::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.3) 2px, transparent 2px),
+        radial-gradient(circle at 60% 70%, rgba(255,255,255,0.2) 1px, transparent 1px),
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,0.25) 1.5px, transparent 1.5px),
+        linear-gradient(45deg, transparent 49%, rgba(255,255,255,0.1) 50%, transparent 51%);
+    background-size: 100px 100px, 150px 150px, 80px 80px, 200px 200px;
+    animation: shimmer 6s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes shimmer {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+.beach-marker {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    border: 3px solid white;
+    box-shadow: 
+        0 8px 16px rgba(0,0,0,0.4),
+        0 0 20px rgba(255,255,255,0.3),
+        inset 0 2px 4px rgba(255,255,255,0.3);
+    z-index: 10;
+    transform: translateZ(20px);
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateZ(20px) translateY(0px); }
+    50% { transform: translateZ(25px) translateY(-3px); }
+}
+
+.beach-marker:hover {
+    transform: translateZ(35px) scale(1.4);
+    z-index: 20;
+    box-shadow: 
+        0 15px 30px rgba(0,0,0,0.5),
+        0 0 30px rgba(255,255,255,0.5),
+        inset 0 3px 6px rgba(255,255,255,0.4);
+}
+
+.beach-marker.clean {
+    background: radial-gradient(circle, #66BB6A 0%, #4CAF50 100%);
+    box-shadow: 
+        0 8px 16px rgba(76, 175, 80, 0.4),
+        0 0 20px rgba(76, 175, 80, 0.3),
+        inset 0 2px 4px rgba(255,255,255,0.3);
+}
+
+.beach-marker.moderate {
+    background: radial-gradient(circle, #FFCA28 0%, #FFC107 100%);
+    box-shadow: 
+        0 8px 16px rgba(255, 193, 7, 0.4),
+        0 0 20px rgba(255, 193, 7, 0.3),
+        inset 0 2px 4px rgba(255,255,255,0.3);
+}
+
+.beach-marker.polluted {
+    background: radial-gradient(circle, #EF5350 0%, #F44336 100%);
+    box-shadow: 
+        0 8px 16px rgba(244, 67, 54, 0.4),
+        0 0 20px rgba(244, 67, 54, 0.3),
+        inset 0 2px 4px rgba(255,255,255,0.3);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { 
+        transform: translateZ(20px) scale(1);
+        box-shadow: 
+            0 8px 16px rgba(244, 67, 54, 0.4),
+            0 0 20px rgba(244, 67, 54, 0.3),
+            inset 0 2px 4px rgba(255,255,255,0.3);
+    }
+    50% { 
+        transform: translateZ(25px) scale(1.1);
+        box-shadow: 
+            0 12px 24px rgba(244, 67, 54, 0.6),
+            0 0 30px rgba(244, 67, 54, 0.5),
+            inset 0 3px 6px rgba(255,255,255,0.4);
+    }
+}
+
+/* Feedback item pulse animation for new photos */
+.feedback-item {
+    transition: all 0.3s ease;
+}
+
+@keyframes feedbackPulse {
+    0%, 100% { 
+        border-color: #C8A951;
+        box-shadow: 0 0 10px rgba(200, 169, 81, 0.3);
+    }
+    50% { 
+        border-color: #FFDC00;
+        box-shadow: 0 0 20px rgba(200, 169, 81, 0.6);
+    }
+}
+
+.beach-tooltip {
+    position: absolute;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(30, 60, 114, 0.9));
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 30;
+    opacity: 0;
+    transition: all 0.4s ease;
+    transform: translateX(-50%) translateZ(40px);
+    border: 1px solid rgba(200, 169, 81, 0.5);
+    box-shadow: 
+        0 10px 25px rgba(0,0,0,0.5),
+        0 0 20px rgba(200, 169, 81, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.beach-marker:hover .beach-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateZ(50px) translateY(-10px);
+}
+
+.map-legend {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(30, 60, 114, 0.8));
+    padding: 1.25rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    transform: translateZ(30px);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    transition: transform 0.3s ease;
+}
+
+.legend-item:hover {
+    transform: translateX(5px);
+}
+
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    margin-right: 0.75rem;
+    border: 2px solid white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.map-controls {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.map-control-btn {
+    background: rgba(200, 169, 81, 0.9);
+    color: white;
+    border: none;
+    padding: 0.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.map-control-btn:hover {
+    background: rgba(200, 169, 81, 1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(200, 169, 81, 0.4);
+}
+
+/* Profile Section Styles */
+.profile-info {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.profile-avatar-container {
+    position: relative;
+    margin-right: 1rem;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #C8A951;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    overflow: hidden;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-photo-btn {
+    position: absolute;
+    bottom: -5px;
+    right: -5px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #C8A951;
+    border: 2px solid white;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    transition: all 0.3s ease;
+}
+
+.profile-photo-btn:hover {
+    background: #b8994a;
+    transform: scale(1.1);
+}
+
+.profile-photo-input {
+    display: none;
+}
+
+.profile-details h3 {
+    color: #C8A951;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.profile-details p {
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 0.25rem;
+}
+
+.edit-profile-btn {
+    background: #C8A951;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+}
+
+.edit-profile-btn:hover {
+    background: #b8994a;
+    transform: translateY(-2px);
+}
+
+.volunteer-section {
+    background: rgba(76, 175, 80, 0.1);
+    border: 1px solid rgba(76, 175, 80, 0.3);
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+.volunteer-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.volunteer-icon {
+    font-size: 2rem;
+    margin-right: 0.5rem;
+}
+
+.volunteer-title {
+    color: #4CAF50;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.volunteer-btn {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.volunteer-btn:hover {
+    background: #45a049;
+    transform: translateY(-2px);
+}
+
+/* Main Content */
+.main-content {
+    margin-top: 80px;
+    margin-bottom: 80px;
+    padding: 1rem;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    display: none;
+}
+
+.content-section {
+    display: none;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.content-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.section-title {
+    color: #C8A951;
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+/* Cards Grid */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.card-icon {
+    font-size: 2rem;
+    margin-right: 0.5rem;
+}
+
+.card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #C8A951;
+}
+
+.card-content {
+    line-height: 1.6;
+}
+
+.status-indicator {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-top: 0.5rem;
+}
+
+.status-good {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+    border: 1px solid #4CAF50;
+}
+
+.status-warning {
+    background: rgba(255, 193, 7, 0.2);
+    color: #FFC107;
+    border: 1px solid #FFC107;
+}
+
+.status-danger {
+    background: rgba(244, 67, 54, 0.2);
+    color: #F44336;
+    border: 1px solid #F44336;
+}
+
+/* Feedback Gallery */
+#feedbackGallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.feedback-item {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.feedback-item:hover {
+    transform: scale(1.05);
+}
+
+.feedback-img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.feedback-text {
+    padding: 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    display: none;
+    justify-content: space-around;
+    padding: 0.5rem 0;
+    z-index: 100;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 10px;
+    min-width: 60px;
+}
+
+.nav-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.nav-item.active {
+    color: #C8A951;
+    background: rgba(200, 169, 81, 0.2);
+}
+
+.nav-icon {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 0.25rem;
+}
+
+.nav-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.modal-title {
+    color: #C8A951;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-group {
+    padding: 1rem 1.5rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #C8A951;
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-family: inherit;
+}
+
+.form-input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.form-textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.photo-options {
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.photo-option-btn {
+    flex: 1;
+    padding: 1rem;
+    border: 2px solid #C8A951;
+    background: rgba(200, 169, 81, 0.1);
+    border-radius: 10px;
+    color: #C8A951;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: inherit;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.photo-option-btn:hover {
+    background: rgba(200, 169, 81, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(200, 169, 81, 0.3);
+}
+
+.photo-option-btn:active {
+    transform: translateY(0);
+}
+
+.submit-btn {
+    width: calc(100% - 3rem);
+    margin: 0 1.5rem 1.5rem;
+    padding: 1rem;
+    background: #C8A951;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.submit-btn:hover {
+    background: #b8994a;
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .cards-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .nav-label {
+        font-size: 0.6rem;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 2% auto;
+    }
+    
+    .map-container {
+        height: 300px;
+    }
+    
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .profile-avatar-container {
+        margin-right: 0;
+        margin-bottom: 1rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loadingScreen" class="loading-screen">
+    <div class="loading-container">
+        <div class="loading-logo">🌊 Blue Scan</div>
+        <div class="loading-subtitle">Monitoramento Praiano</div>
+        
+        <div class="loading-progress">
+            <div class="loading-bar" id="loadingBar"></div>
+        </div>
+        
+        <div class="loading-percentage" id="loadingPercentage">0%</div>
+        
+        <div class="loading-steps" id="loadingSteps">
+            <div class="loading-step">🌊 Inicializando sistema oceânico...</div>
+        </div>
+    </div>
+    
+    <div class="loading-waves"></div>
+    
+    <div class="loading-particles" id="loadingParticles"></div>
+</div>
+
+<!-- Login Screen -->
+<div id="loginScreen" class="login-screen">
+    <div class="login-container">
+        <div class="login-logo">🌊 Blue Scan</div>
+        <div class="login-subtitle">Monitoramento Oceânico Inteligente</div>
+        
+        <div id="loginForm" class="login-form">
+            <input type="email" id="loginEmail" class="login-input" placeholder="📧 Email" required>
+            <input type="password" id="loginPassword" class="login-input" placeholder="🔒 Senha" required>
+            <button class="login-btn" onclick="handleLogin()">🌊 Entrar</button>
+            <div class="register-link">
+                Não tem conta? <a href="#" onclick="showRegisterForm()">Cadastre-se</a>
+            </div>
+        </div>
+
+        <div id="registerForm" class="login-form" style="display: none;">
+            <input type="text" id="registerName" class="login-input" placeholder="👤 Nome completo" required>
+            <input type="email" id="registerEmail" class="login-input" placeholder="📧 Email" required>
+            <input type="tel" id="registerPhone" class="login-input" placeholder="📱 Telefone" required>
+            <input type="password" id="registerPassword" class="login-input" placeholder="🔒 Senha" required>
+            <input type="password" id="registerConfirmPassword" class="login-input" placeholder="🔒 Confirmar senha" required>
+            <button class="login-btn" onclick="handleRegister()">📝 Cadastrar</button>
+            <div class="register-link">
+                Já tem conta? <a href="#" onclick="showLoginForm()">Faça login</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Header -->
+<header class="header">
+    <div class="header-content">
+        <div class="logo">🌊 Blue Scan</div>
+        <div class="header-buttons">
+            <button class="profile-btn" onclick="switchTab('perfil', document.querySelector('.nav-item:nth-child(7)'))">👤</button>
+            <button class="report-btn" onclick="openModal('reportModal')">📸 Reportar</button>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="main-content">
+    <!-- Praias Section -->
+    <section id="praias" class="content-section active">
+        <h2 class="section-title">🏖️ Mapa de Praias em Tempo Real</h2>
+        
+        <!-- Beach Map -->
+        <div class="map-container">
+            <div class="map-title">🗺️ Monitoramento 3D de Poluição das Praias</div>
+            <div class="beach-map" id="beachMap">
+                <!-- Beach markers will be added here by JavaScript -->
+                <div class="map-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: radial-gradient(circle, #66BB6A 0%, #4CAF50 100%);"></div>
+                        <span>Limpa</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: radial-gradient(circle, #FFCA28 0%, #FFC107 100%);"></div>
+                        <span>Moderada</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: radial-gradient(circle, #EF5350 0%, #F44336 100%);"></div>
+                        <span>Poluída</span>
+                    </div>
+                </div>
+                <div class="map-controls">
+                    <button class="map-control-btn" onclick="rotateMap('reset')" title="Resetar visualização">🔄</button>
+                    <button class="map-control-btn" onclick="rotateMap('left')" title="Girar à esquerda">↺</button>
+                    <button class="map-control-btn" onclick="rotateMap('right')" title="Girar à direita">↻</button>
+                    <button class="map-control-btn" onclick="toggleMapView()" title="Alternar vista 2D/3D">📐</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🏖️</span>
+                    <h3 class="card-title">Praia de Copacabana</h3>
+                </div>
+                <div class="card-content">
+                    <p>Qualidade da água: Excelente</p>
+                    <p>Temperatura: 24°C</p>
+                    <p>Visibilidade: 8m</p>
+                    <span class="status-indicator status-good">Própria para banho</span>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🏖️</span>
+                    <h3 class="card-title">Jericoacoara - CE</h3>
+                </div>
+                <div class="card-content">
+                    <p>Qualidade da água: Excelente</p>
+                    <p>Temperatura: 26°C</p>
+                    <p>Visibilidade: 10m</p>
+                    <span class="status-indicator status-good">Própria para banho</span>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🏖️</span>
+                    <h3 class="card-title">Ilha do Guajiru - CE</h3>
+                </div>
+                <div class="card-content">
+                    <p>Qualidade da água: Boa</p>
+                    <p>Temperatura: 25°C</p>
+                    <p>Visibilidade: 7m</p>
+                    <span class="status-indicator status-good">Própria para banho</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Restaurantes Section -->
+    <section id="restaurantes" class="content-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 class="section-title" style="margin-bottom: 0;">🍽️ Restaurantes Sustentáveis</h2>
+            <button class="report-btn" onclick="openModal('restaurantModal')" style="font-size: 0.9rem;">
+                ➕ Cadastrar Restaurante
+            </button>
+        </div>
+        <div class="cards-grid" id="restaurantCards">
+            <!-- Restaurantes cadastrados aparecem aqui -->
+        </div>
+    </section>
+
+    <!-- Vento Section -->
+    <section id="vento" class="content-section">
+        <h2 class="section-title">💨 Condições do Vento</h2>
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">💨</span>
+                    <h3 class="card-title">Vento Atual</h3>
+                </div>
+                <div class="card-content">
+                    <p>Velocidade: 15 km/h</p>
+                    <p>Direção: Sudeste</p>
+                    <p>Rajadas: 22 km/h</p>
+                    <span class="status-indicator status-good">Ideal para navegação</span>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🌊</span>
+                    <h3 class="card-title">Ondas</h3>
+                </div>
+                <div class="card-content">
+                    <p>Altura: 1.2m</p>
+                    <p>Período: 8s</p>
+                    <p>Direção: Sul</p>
+                    <span class="status-indicator status-good">Boas para surf</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Maré Section -->
+    <section id="mare" class="content-section">
+        <h2 class="section-title">🌊 Tábua de Marés</h2>
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">⬆️</span>
+                    <h3 class="card-title">Próxima Maré Alta</h3>
+                </div>
+                <div class="card-content">
+                    <p>Horário: 14:30</p>
+                    <p>Altura: 1.8m</p>
+                    <p>Coeficiente: 85</p>
+                    <span class="status-indicator status-good">Maré viva</span>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">⬇️</span>
+                    <h3 class="card-title">Próxima Maré Baixa</h3>
+                </div>
+                <div class="card-content">
+                    <p>Horário: 20:45</p>
+                    <p>Altura: 0.3m</p>
+                    <p>Coeficiente: 85</p>
+                    <span class="status-indicator status-good">Ideal para coleta</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ONGs Section -->
+    <section id="ongs" class="content-section">
+        <h2 class="section-title">🐢 ONGs Parceiras</h2>
+        
+        <!-- Volunteer Section -->
+        <div class="volunteer-section">
+            <div class="volunteer-header">
+                <span class="volunteer-icon">🤝</span>
+                <h3 class="volunteer-title">Seja um Voluntário</h3>
+            </div>
+            <p style="color: rgba(255,255,255,0.8); margin-bottom: 1rem;">
+                Junte-se a nós na preservação do meio ambiente marinho! Participe de ações de conservação e faça a diferença.
+            </p>
+            <button class="volunteer-btn" onclick="openModal('volunteerModal')">
+                🌱 Quero ser Voluntário
+            </button>
+        </div>
+        
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🐢</span>
+                    <h3 class="card-title">Projeto Tamar</h3>
+                </div>
+                <div class="card-content">
+                    <p>Foco: Conservação de tartarugas marinhas</p>
+                    <p>Ações: Monitoramento e proteção</p>
+                    <p>Contato: (21) 2234-5678</p>
+                    <span class="status-indicator status-good">Ativo</span>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🐋</span>
+                    <h3 class="card-title">Instituto Baleia Jubarte</h3>
+                </div>
+                <div class="card-content">
+                    <p>Foco: Conservação de baleias</p>
+                    <p>Ações: Pesquisa e educação</p>
+                    <p>Contato: (21) 2345-6789</p>
+                    <span class="status-indicator status-good">Ativo</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="perfil" class="content-section">
+        <h2 class="section-title">👤 Meu Perfil</h2>
+        
+        <div class="profile-info">
+            <div class="profile-header">
+                <div class="profile-avatar-container">
+                    <div class="profile-avatar" id="profileAvatar">👤</div>
+                    <button class="profile-photo-btn" onclick="document.getElementById('profilePhotoInput').click()">📷</button>
+                    <input type="file" id="profilePhotoInput" class="profile-photo-input" accept="image/*" capture="user">
+                </div>
+                <div class="profile-details">
+                    <h3 id="profileName">Nome do Usuário</h3>
+                    <p id="profileEmail">📧 email@exemplo.com</p>
+                    <p id="profilePhone">📱 (11) 99999-9999</p>
+                </div>
+            </div>
+            <button class="edit-profile-btn" onclick="openModal('editProfileModal')">
+                ✏️ Editar Perfil
+            </button>
+            <button class="edit-profile-btn" onclick="logout()" style="background: #f44336; margin-left: 1rem;">
+                🚪 Sair
+            </button>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    <h3 class="card-title">Minhas Contribuições</h3>
+                </div>
+                <div class="card-content">
+                    <p>Relatórios enviados: <span id="userReports">0</span></p>
+                    <p>Restaurantes cadastrados: <span id="userRestaurants">0</span></p>
+                    <p>Membro desde: <span id="memberSince">Hoje</span></p>
+                    <span class="status-indicator status-good">Usuário ativo</span>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🏆</span>
+                    <h3 class="card-title">Conquistas</h3>
+                </div>
+                <div class="card-content">
+                    <p>🌊 Guardião dos Oceanos</p>
+                    <p>📸 Primeiro Relatório</p>
+                    <p>🍽️ Colaborador Gastronômico</p>
+                    <span class="status-indicator status-good">3 conquistas</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feedbacks Section -->
+    <section id="feedbacks" class="content-section">
+        <h2 class="section-title">📷 Feedbacks com Fotos</h2>
+        <div id="feedbackGallery">
+            <!-- Fotos enviadas aparecem aqui -->
+        </div>
+    </section>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('praias', this)">
+        <svg class="nav-icon" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+        <span class="nav-label">Praias</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('restaurantes', this)">
+        <svg class="nav-icon" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/>
+        </svg>
+        <span class="nav-label">Restaurantes</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('vento', this)">
+        <svg class="nav-icon" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M7 15h2c1.1 0 2-.9 2-2s-.9-2-2-2H3v2h4v2zm11.5-6c.8 0 1.5.7 1.5 1.5S19.3 12 18.5 12H3v2h15.5c1.9 0 3.5-1.6 3.5-3.5S20.4 7 18.5 7H3v2h15.5zM7 19h8c2.2 0 4-1.8 4-4s-1.8-4-4-4H3v2h12c1.1 0 2 .9 2 2s-.9 2-2 2H7v2z"/>
+        </svg>
+        <span class="nav-label">Vento</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('mare', this)">
+        <svg class="nav-icon" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span class="nav-label">Maré</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('ongs', this)">
+        <svg class="nav-icon" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span class="nav-label">ONGs</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('feedbacks', this)">
+        <svg class="nav-icon" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14l4-4h12a2 2 0 0 0 2-2z"/>
+        </svg>
+        <span class="nav-label">Feedbacks</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('perfil', this)">
+        <svg class="nav-icon" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+        <span class="nav-label">Perfil</span>
+    </div>
+</nav>
+
+<!-- Restaurant Registration Modal -->
+<div id="restaurantModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">🍽️ Cadastrar Restaurante</h2>
+            <button class="close-btn" onclick="closeModal('restaurantModal')">&times;</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Nome do Restaurante</label>
+            <input type="text" id="restaurantName" class="form-input" placeholder="Digite o nome do restaurante...">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Localização</label>
+            <input type="text" id="restaurantLocation" class="form-input" placeholder="Endereço ou região...">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Especialidade</label>
+            <input type="text" id="restaurantSpecialty" class="form-input" placeholder="Ex: Frutos do mar, Peixes, etc...">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Tipo de Sustentabilidade</label>
+            <select id="restaurantSustainability" class="form-input">
+                <option value="">Selecione...</option>
+                <option value="Pesca responsável">Pesca responsável</option>
+                <option value="Aquicultura sustentável">Aquicultura sustentável</option>
+                <option value="Ingredientes orgânicos">Ingredientes orgânicos</option>
+                <option value="Zero desperdício">Zero desperdício</option>
+                <option value="Produtos locais">Produtos locais</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Descrição (opcional)</label>
+            <textarea id="restaurantDescription" class="form-input form-textarea" placeholder="Conte mais sobre o restaurante..."></textarea>
+        </div>
+        <button class="submit-btn" onclick="submitRestaurant()">🍽️ Cadastrar Restaurante</button>
+    </div>
+</div>
+
+<!-- Volunteer Modal -->
+<div id="volunteerModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">🤝 Cadastro de Voluntário</h2>
+            <button class="close-btn" onclick="closeModal('volunteerModal')">&times;</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Nome Completo</label>
+            <input type="text" id="volunteerName" class="form-input" readonly>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" id="volunteerEmail" class="form-input" readonly>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Telefone</label>
+            <input type="tel" id="volunteerPhone" class="form-input" readonly>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Área de Interesse</label>
+            <select id="volunteerArea" class="form-input">
+                <option value="">Selecione uma área...</option>
+                <option value="Limpeza de praias">Limpeza de praias</option>
+                <option value="Monitoramento marinho">Monitoramento marinho</option>
+                <option value="Educação ambiental">Educação ambiental</option>
+                <option value="Pesquisa científica">Pesquisa científica</option>
+                <option value="Conservação de espécies">Conservação de espécies</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Disponibilidade</label>
+            <select id="volunteerAvailability" class="form-input">
+                <option value="">Selecione...</option>
+                <option value="Fins de semana">Fins de semana</option>
+                <option value="Dias úteis">Dias úteis</option>
+                <option value="Qualquer dia">Qualquer dia</option>
+                <option value="Apenas feriados">Apenas feriados</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Experiência Prévia (opcional)</label>
+            <textarea id="volunteerExperience" class="form-input form-textarea" placeholder="Conte sobre sua experiência com voluntariado ou meio ambiente..."></textarea>
+        </div>
+        <button class="submit-btn" onclick="submitVolunteer()">🌱 Cadastrar como Voluntário</button>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">✏️ Editar Perfil</h2>
+            <button class="close-btn" onclick="closeModal('editProfileModal')">&times;</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Nome Completo</label>
+            <input type="text" id="editName" class="form-input">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" id="editEmail" class="form-input">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Telefone</label>
+            <input type="tel" id="editPhone" class="form-input">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Nova Senha (deixe em branco para manter a atual)</label>
+            <input type="password" id="editPassword" class="form-input" placeholder="Nova senha...">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Confirmar Nova Senha</label>
+            <input type="password" id="editConfirmPassword" class="form-input" placeholder="Confirmar nova senha...">
+        </div>
+        <button class="submit-btn" onclick="updateProfile()">💾 Salvar Alterações</button>
+    </div>
+</div>
+
+<!-- Report Modal -->
+<div id="reportModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">📸 Informar Ocorrência</h2>
+            <button class="close-btn" onclick="closeModal('reportModal')">&times;</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Foto da Ocorrência</label>
+            <input type="file" id="photoInput" accept="image/*" capture="environment" style="display: none;">
+            <input type="file" id="cameraInput" accept="image/*" capture="camera" style="display: none;">
+            <div class="photo-options">
+                <button type="button" class="photo-option-btn" onclick="openCamera()">
+                    📷 Abrir Câmera
+                </button>
+                <button type="button" class="photo-option-btn" onclick="openGallery()">
+                    🖼️ Escolher da Galeria
+                </button>
+            </div>
+            <div id="photoPreview" style="margin-top: 10px; text-align: center;"></div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Descrição da Ocorrência</label>
+            <textarea id="reportDescription" class="form-input form-textarea" placeholder="Descreva o que você observou..."></textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Localização</label>
+            <input type="text" class="form-input" value="📍 Localização atual detectada" readonly>
+        </div>
+        <button class="submit-btn" onclick="submitReport()">📤 Enviar Relatório</button>
+    </div>
+</div>
+
+<script>
+// Beach data for the map
+const beaches = [
+    // Rio de Janeiro
+    { name: "Copacabana", x: 70, y: 75, status: "clean" },
+    { name: "Ipanema", x: 68, y: 76, status: "clean" },
+    { name: "Barra da Tijuca", x: 65, y: 74, status: "moderate" },
+    
+    // Ceará
+    { name: "Jericoacoara", x: 40, y: 25, status: "clean" },
+    { name: "Ilha do Guajiru", x: 42, y: 27, status: "clean" },
+    { name: "Canoa Quebrada", x: 45, y: 30, status: "moderate" },
+    { name: "Morro Branco", x: 43, y: 32, status: "clean" },
+    { name: "Praia do Futuro", x: 44, y: 28, status: "moderate" },
+    { name: "Cumbuco", x: 41, y: 26, status: "clean" },
+    { name: "Lagoinha", x: 39, y: 24, status: "clean" },
+    
+    // Other beaches
+    { name: "Porto de Galinhas", x: 50, y: 45, status: "clean" },
+    { name: "Maragogi", x: 52, y: 42, status: "clean" },
+    { name: "Praia do Forte", x: 55, y: 55, status: "moderate" },
+    { name: "Itacaré", x: 54, y: 58, status: "clean" },
+    { name: "Florianópolis", x: 75, y: 85, status: "polluted" },
+    { name: "Bombinhas", x: 77, y: 83, status: "moderate" }
+];
+
+// User management system
+let currentUser = null;
+let users = JSON.parse(localStorage.getItem('blueScanUsers')) || [];
+let userStats = JSON.parse(localStorage.getItem('blueScanUserStats')) || {};
+
+// Profile photo management
+function handleProfilePhotoUpload() {
+    const input = document.getElementById('profilePhotoInput');
+    input.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const photoData = e.target.result;
+                
+                // Update profile avatar
+                const avatar = document.getElementById('profileAvatar');
+                avatar.innerHTML = `<img src="${photoData}" alt="Profile Photo">`;
+                
+                // Save to user data
+                if (currentUser) {
+                    currentUser.profilePhoto = photoData;
+                    
+                    // Update in users array
+                    const userIndex = users.findIndex(u => u.id === currentUser.id);
+                    if (userIndex !== -1) {
+                        users[userIndex] = currentUser;
+                        localStorage.setItem('blueScanUsers', JSON.stringify(users));
+                    }
+                    
+                    localStorage.setItem('blueScanCurrentUser', JSON.stringify(currentUser));
+                    alert('📸 Foto de perfil atualizada com sucesso!');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+}
+
+// 3D Map control variables
+let mapRotationX = 45;
+let mapRotationY = -10;
+let is3DView = true;
+
+// Initialize beach map
+function initializeBeachMap() {
+    const mapContainer = document.getElementById('beachMap');
+    
+    beaches.forEach(beach => {
+        const marker = document.createElement('div');
+        marker.className = `beach-marker ${beach.status}`;
+        marker.style.left = `${beach.x}%`;
+        marker.style.top = `${beach.y}%`;
+        
+        const tooltip = document.createElement('div');
+        tooltip.className = 'beach-tooltip';
+        tooltip.style.bottom = '30px';
+        tooltip.style.left = '50%';
+        
+        let statusText = '';
+        let statusIcon = '';
+        switch(beach.status) {
+            case 'clean': 
+                statusText = 'Limpa ✅'; 
+                statusIcon = '🌊';
+                break;
+            case 'moderate': 
+                statusText = 'Moderada ⚠️'; 
+                statusIcon = '🟡';
+                break;
+            case 'polluted': 
+                statusText = 'Poluída ❌'; 
+                statusIcon = '🔴';
+                break;
+        }
+        
+        tooltip.innerHTML = `
+            <div style="text-align: center;">
+                <div style="font-size: 1.2rem; margin-bottom: 0.25rem;">${statusIcon}</div>
+                <strong>${beach.name}</strong><br>
+                <span style="color: #C8A951;">${statusText}</span>
+            </div>
+        `;
+        marker.appendChild(tooltip);
+        
+        marker.addEventListener('click', () => {
+            alert(`🏖️ ${beach.name}\nStatus: ${statusText}\n\nClique em "Reportar" para enviar informações sobre esta praia!`);
+        });
+        
+        mapContainer.appendChild(marker);
+    });
+    
+    // Add interactive map dragging
+    addMapInteractivity();
+}
+
+// 3D Map control functions
+function rotateMap(direction) {
+    const mapElement = document.getElementById('beachMap');
+    
+    switch(direction) {
+        case 'left':
+            mapRotationY -= 15;
+            break;
+        case 'right':
+            mapRotationY += 15;
+            break;
+        case 'reset':
+            mapRotationX = 45;
+            mapRotationY = -10;
+            break;
+    }
+    
+    if (is3DView) {
+        mapElement.style.transform = `rotateX(${mapRotationX}deg) rotateY(${mapRotationY}deg)`;
+    }
+}
+
+function toggleMapView() {
+    const mapElement = document.getElementById('beachMap');
+    const controlBtn = event.target;
+    
+    is3DView = !is3DView;
+    
+    if (is3DView) {
+        mapElement.style.transform = `rotateX(${mapRotationX}deg) rotateY(${mapRotationY}deg)`;
+        controlBtn.textContent = '📐';
+        controlBtn.title = 'Alternar para vista 2D';
+    } else {
+        mapElement.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        controlBtn.textContent = '🗺️';
+        controlBtn.title = 'Alternar para vista 3D';
+    }
+}
+
+// Add interactive map dragging
+function addMapInteractivity() {
+    const mapElement = document.getElementById('beachMap');
+    let isDragging = false;
+    let startX, startY;
+    let startRotationX = mapRotationX;
+    let startRotationY = mapRotationY;
+    
+    mapElement.addEventListener('mousedown', (e) => {
+        if (!is3DView) return;
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        startRotationX = mapRotationX;
+        startRotationY = mapRotationY;
+        mapElement.style.cursor = 'grabbing';
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging || !is3DView) return;
+        
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+        
+        mapRotationY = startRotationY + (deltaX * 0.5);
+        mapRotationX = Math.max(10, Math.min(80, startRotationX - (deltaY * 0.5)));
+        
+        mapElement.style.transform = `rotateX(${mapRotationX}deg) rotateY(${mapRotationY}deg)`;
+    });
+    
+    document.addEventListener('mouseup', () => {
+        isDragging = false;
+        mapElement.style.cursor = 'grab';
+    });
+    
+    // Touch support for mobile
+    mapElement.addEventListener('touchstart', (e) => {
+        if (!is3DView) return;
+        isDragging = true;
+        const touch = e.touches[0];
+        startX = touch.clientX;
+        startY = touch.clientY;
+        startRotationX = mapRotationX;
+        startRotationY = mapRotationY;
+    });
+    
+    mapElement.addEventListener('touchmove', (e) => {
+        if (!isDragging || !is3DView) return;
+        e.preventDefault();
+        
+        const touch = e.touches[0];
+        const deltaX = touch.clientX - startX;
+        const deltaY = touch.clientY - startY;
+        
+        mapRotationY = startRotationY + (deltaX * 0.5);
+        mapRotationX = Math.max(10, Math.min(80, startRotationX - (deltaY * 0.5)));
+        
+        mapElement.style.transform = `rotateX(${mapRotationX}deg) rotateY(${mapRotationY}deg)`;
+    });
+    
+    mapElement.addEventListener('touchend', () => {
+        isDragging = false;
+    });
+}
+
+// Check if user is logged in on page load
+function checkLoginStatus() {
+    const savedUser = localStorage.getItem('blueScanCurrentUser');
+    if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        showApp();
+        updateProfileDisplay();
+    } else {
+        showLoginScreen();
+    }
+}
+
+function showLoginScreen() {
+    const loginScreen = document.getElementById('loginScreen');
+    loginScreen.style.display = 'flex';
+    loginScreen.style.opacity = '0';
+    loginScreen.style.animation = 'fadeIn 1s ease-in-out forwards';
+}
+
+function showApp() {
+    // Hide login screen with animation
+    const loginScreen = document.getElementById('loginScreen');
+    loginScreen.style.animation = 'fadeOut 1s ease-out forwards';
+    
+    setTimeout(() => {
+        loginScreen.style.display = 'none';
+        
+        // Show app elements
+        document.querySelector('.header').style.display = 'block';
+        document.querySelector('.main-content').style.display = 'block';
+        document.querySelector('.bottom-nav').style.display = 'flex';
+        
+        // Animate app entrance
+        document.querySelector('.header').style.animation = 'fadeIn 1s ease-in-out forwards';
+        document.querySelector('.main-content').style.animation = 'fadeIn 1s ease-in-out forwards';
+        document.querySelector('.bottom-nav').style.animation = 'fadeIn 1s ease-in-out forwards';
+    }, 1000);
+}
+
+function showLoginForm() {
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('registerForm').style.display = 'none';
+}
+
+function showRegisterForm() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'block';
+}
+
+function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    
+    if (!email || !password) {
+        alert('⚠️ Por favor, preencha todos os campos.');
+        return;
+    }
+    
+    const user = users.find(u => u.email === email && u.password === password);
+    
+    if (user) {
+        currentUser = user;
+        localStorage.setItem('blueScanCurrentUser', JSON.stringify(user));
+        showApp();
+        updateProfileDisplay();
+        alert('🌊 Bem-vindo de volta ao Blue Scan!');
+    } else {
+        alert('❌ Email ou senha incorretos.');
+    }
+}
+
+function handleRegister() {
+    const name = document.getElementById('registerName').value.trim();
+    const email = document.getElementById('registerEmail').value.trim();
+    const phone = document.getElementById('registerPhone').value.trim();
+    const password = document.getElementById('registerPassword').value;
+    const confirmPassword = document.getElementById('registerConfirmPassword').value;
+    
+    if (!name || !email || !phone || !password || !confirmPassword) {
+        alert('⚠️ Por favor, preencha todos os campos.');
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        alert('❌ As senhas não coincidem.');
+        return;
+    }
+    
+    if (users.find(u => u.email === email)) {
+        alert('❌ Este email já está cadastrado.');
+        return;
+    }
+    
+    const newUser = {
+        id: Date.now(),
+        name: name,
+        email: email,
+        phone: phone,
+        password: password,
+        joinDate: new Date().toLocaleDateString('pt-BR'),
+        profilePhoto: null
+    };
+    
+    users.push(newUser);
+    localStorage.setItem('blueScanUsers', JSON.stringify(users));
+    
+    // Initialize user stats
+    userStats[newUser.id] = {
+        reports: 0,
+        restaurants: 0
+    };
+    localStorage.setItem('blueScanUserStats', JSON.stringify(userStats));
+    
+    currentUser = newUser;
+    localStorage.setItem('blueScanCurrentUser', JSON.stringify(newUser));
+    
+    showApp();
+    updateProfileDisplay();
+    alert('🎉 Cadastro realizado com sucesso! Bem-vindo ao Blue Scan!');
+}
+
+function updateProfileDisplay() {
+    if (!currentUser) return;
+    
+    document.getElementById('profileName').textContent = currentUser.name;
+    document.getElementById('profileEmail').textContent = `📧 ${currentUser.email}`;
+    document.getElementById('profilePhone').textContent = `📱 ${currentUser.phone}`;
+    document.getElementById('memberSince').textContent = currentUser.joinDate;
+    
+    // Update profile avatar
+    const avatar = document.getElementById('profileAvatar');
+    if (currentUser.profilePhoto) {
+        avatar.innerHTML = `<img src="${currentUser.profilePhoto}" alt="Profile Photo">`;
+    } else {
+        avatar.textContent = currentUser.name.charAt(0).toUpperCase();
+    }
+    
+    // Update stats
+    const stats = userStats[currentUser.id] || { reports: 0, restaurants: 0 };
+    document.getElementById('userReports').textContent = stats.reports;
+    document.getElementById('userRestaurants').textContent = stats.restaurants;
+    
+    // Update edit form
+    document.getElementById('editName').value = currentUser.name;
+    document.getElementById('editEmail').value = currentUser.email;
+    document.getElementById('editPhone').value = currentUser.phone;
+    
+    // Update volunteer form
+    document.getElementById('volunteerName').value = currentUser.name;
+    document.getElementById('volunteerEmail').value = currentUser.email;
+    document.getElementById('volunteerPhone').value = currentUser.phone;
+}
+
+function updateProfile() {
+    const name = document.getElementById('editName').value.trim();
+    const email = document.getElementById('editEmail').value.trim();
+    const phone = document.getElementById('editPhone').value.trim();
+    const newPassword = document.getElementById('editPassword').value;
+    const confirmPassword = document.getElementById('editConfirmPassword').value;
+    
+    if (!name || !email || !phone) {
+        alert('⚠️ Por favor, preencha nome, email e telefone.');
+        return;
+    }
+    
+    if (newPassword && newPassword !== confirmPassword) {
+        alert('❌ As senhas não coincidem.');
+        return;
+    }
+    
+    // Check if email is already used by another user
+    const existingUser = users.find(u => u.email === email && u.id !== currentUser.id);
+    if (existingUser) {
+        alert('❌ Este email já está sendo usado por outro usuário.');
+        return;
+    }
+    
+    // Update user data
+    currentUser.name = name;
+    currentUser.email = email;
+    currentUser.phone = phone;
+    if (newPassword) {
+        currentUser.password = newPassword;
+    }
+    
+    // Update in users array
+    const userIndex = users.findIndex(u => u.id === currentUser.id);
+    if (userIndex !== -1) {
+        users[userIndex] = currentUser;
+        localStorage.setItem('blueScanUsers', JSON.stringify(users));
+    }
+    
+    localStorage.setItem('blueScanCurrentUser', JSON.stringify(currentUser));
+    updateProfileDisplay();
+    closeModal('editProfileModal');
+    
+    // Clear password fields
+    document.getElementById('editPassword').value = '';
+    document.getElementById('editConfirmPassword').value = '';
+    
+    alert('✅ Perfil atualizado com sucesso!');
+}
+
+function submitVolunteer() {
+    const area = document.getElementById('volunteerArea').value;
+    const availability = document.getElementById('volunteerAvailability').value;
+    const experience = document.getElementById('volunteerExperience').value;
+    
+    if (!area || !availability) {
+        alert('⚠️ Por favor, selecione a área de interesse e disponibilidade.');
+        return;
+    }
+    
+    closeModal('volunteerModal');
+    
+    // Clear form
+    document.getElementById('volunteerArea').value = '';
+    document.getElementById('volunteerAvailability').value = '';
+    document.getElementById('volunteerExperience').value = '';
+    
+    alert('🌱 Cadastro de voluntário enviado com sucesso! Entraremos em contato em breve.');
+}
+
+function logout() {
+    if (confirm('🚪 Tem certeza que deseja sair?')) {
+        currentUser = null;
+        localStorage.removeItem('blueScanCurrentUser');
+        
+        // Hide app elements
+        document.querySelector('.header').style.display = 'none';
+        document.querySelector('.main-content').style.display = 'none';
+        document.querySelector('.bottom-nav').style.display = 'none';
+        
+        // Show login screen
+        showLoginScreen();
+        
+        // Clear forms
+        document.getElementById('loginEmail').value = '';
+        document.getElementById('loginPassword').value = '';
+        showLoginForm();
+    }
+}
+
+// Sistema de navegação
+function switchTab(tabName, element) {
+    // Remove active class from all nav items
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    // Add active class to clicked item
+    element.classList.add('active');
+    
+    // Hide all sections
+    document.querySelectorAll('.content-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Show selected section
+    document.getElementById(tabName).classList.add('active');
+}
+
+// Modal functions
+function openModal(modalId) {
+    document.getElementById(modalId).style.display = 'block';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+    // Reset form
+    document.getElementById('photoPreview').innerHTML = '';
+    document.getElementById('reportDescription').value = '';
+    document.getElementById('photoInput').value = '';
+}
+
+// Sistema de restaurantes
+let restaurants = [
+    {
+        name: "Oáis",
+        location: "Centro, Itarema",
+        specialty: "Frutos do mar sustentáveis",
+        sustainability: "Pesca responsável",
+        description: "Restaurante especializado em frutos do mar com certificação MSC",
+        rating: "⭐⭐⭐⭐⭐"
+    },
+    {
+        name: "Campo Verde",
+        location: "Centro, Itarema-CE", 
+        specialty: "Pizzaria",
+        sustainability: "Aquicultura sustentável",
+        description: "Especializado em Pizzas",
+        rating: "⭐⭐⭐⭐"
+    }
+];
+
+// Sistema de fotos e feedbacks
+let feedbacks = [];
+
+// Camera and gallery functions
+function openCamera() {
+    document.getElementById("cameraInput").click();
+}
+
+function openGallery() {
+    document.getElementById("photoInput").click();
+}
+
+// Nature-related keywords for validation
+const natureKeywords = [
+    'ocean', 'oceano', 'sea', 'mar', 'beach', 'praia', 'water', 'água', 'wave', 'onda',
+    'sand', 'areia', 'shell', 'concha', 'fish', 'peixe', 'coral', 'alga', 'seaweed',
+    'turtle', 'tartaruga', 'dolphin', 'golfinho', 'whale', 'baleia', 'crab', 'caranguejo',
+    'bird', 'pássaro', 'seagull', 'gaivota', 'pelican', 'pelicano', 'nature', 'natureza',
+    'environment', 'meio ambiente', 'pollution', 'poluição', 'plastic', 'plástico',
+    'trash', 'lixo', 'debris', 'detritos', 'conservation', 'conservação', 'marine', 'marinho',
+    'coastal', 'costeiro', 'ecosystem', 'ecossistema', 'biodiversity', 'biodiversidade'
+];
+
+// Simple image validation function (basic check)
+function validateNatureImage(file, callback) {
+    // Check file name for nature-related keywords
+    const fileName = file.name.toLowerCase();
+    const hasNatureKeyword = natureKeywords.some(keyword => fileName.includes(keyword));
+    
+    // For demo purposes, we'll use a simple validation
+    // In a real app, you'd use AI image recognition services
+    
+    // Create a simple dialog for user confirmation
+    const isNaturePhoto = confirm(`🌿 VALIDAÇÃO DE FOTO NATURAL\n\nPara manter a qualidade do nosso monitoramento oceânico, apenas fotos relacionadas à natureza, meio ambiente marinho, praias, oceanos ou questões ambientais são aceitas.\n\nSua foto é relacionada à natureza/meio ambiente marinho?\n\n✅ Clique OK se SIM\n❌ Clique Cancelar se NÃO`);
+    
+    if (isNaturePhoto) {
+        callback(true);
+    } else {
+        callback(false);
+        alert('🚫 FOTO REJEITADA\n\nApenas fotos relacionadas à natureza, oceanos, praias, vida marinha ou questões ambientais são aceitas no Blue Scan.\n\nTente novamente com uma foto do meio ambiente marinho! 🌊🐟🏖️');
+    }
+}
+
+// Handle camera input
+document.getElementById("cameraInput").addEventListener("change", function (event) {
+    const file = event.target.files[0];
+    if (file) {
+        // Validate if it's a nature-related photo
+        validateNatureImage(file, function(isValid) {
+            if (!isValid) {
+                // Clear the input
+                event.target.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                // Create feedback immediately and go to feedbacks tab
+                const feedback = {
+                    img: e.target.result,
+                    text: '', // Empty text initially
+                    timestamp: new Date().toLocaleString('pt-BR'),
+                    user: currentUser ? currentUser.name : 'Usuário anônimo',
+                    id: Date.now(),
+                    needsComment: true // Flag to indicate this needs a comment
+                };
+                
+                feedbacks.unshift(feedback);
+                updateFeedbackGallery();
+                closeModal('reportModal');
+                
+                // Update user stats
+                if (currentUser) {
+                    if (!userStats[currentUser.id]) {
+                        userStats[currentUser.id] = { reports: 0, restaurants: 0 };
+                    }
+                    userStats[currentUser.id].reports++;
+                    localStorage.setItem('blueScanUserStats', JSON.stringify(userStats));
+                    updateProfileDisplay();
+                }
+                
+                // Switch to feedbacks tab
+                const feedbackNavItem = document.querySelector('.nav-item:nth-child(6)');
+                switchTab('feedbacks', feedbackNavItem);
+                
+                // Show success message
+                alert('📸 Foto da natureza aceita! Agora você pode adicionar um comentário na aba Feedbacks.');
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+});
+
+// Handle gallery input (for report modal preview)
+document.getElementById("photoInput").addEventListener("change", function (event) {
+    const file = event.target.files[0];
+    if (file) {
+        // Validate if it's a nature-related photo
+        validateNatureImage(file, function(isValid) {
+            if (!isValid) {
+                // Clear the input and preview
+                event.target.value = '';
+                document.getElementById("photoPreview").innerHTML = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById("photoPreview").innerHTML = 
+                    `<img src="${e.target.result}" style="max-width:100%; max-height:200px; border-radius:10px; border: 2px solid #C8A951;">
+                     <p style="color: #4CAF50; font-size: 0.8rem; margin-top: 0.5rem; text-align: center;">✅ Foto da natureza validada!</p>`;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+});
+
+function submitRestaurant() {
+    const name = document.getElementById('restaurantName').value.trim();
+    const location = document.getElementById('restaurantLocation').value.trim();
+    const specialty = document.getElementById('restaurantSpecialty').value.trim();
+    const sustainability = document.getElementById('restaurantSustainability').value;
+    const description = document.getElementById('restaurantDescription').value.trim();
+    
+    if (!name || !location) {
+        alert('⚠️ Por favor, preencha pelo menos o nome e a localização do restaurante.');
+        return;
+    }
+    
+    const newRestaurant = {
+        name: name,
+        location: location,
+        specialty: specialty || 'Não informado',
+        sustainability: sustainability || 'Não informado',
+        description: description || 'Sem descrição adicional',
+        rating: '⭐⭐⭐⭐' // Rating padrão para novos restaurantes
+    };
+    
+    restaurants.unshift(newRestaurant);
+    updateRestaurantCards();
+    closeModal('restaurantModal');
+    
+    // Update user stats
+    if (currentUser) {
+        if (!userStats[currentUser.id]) {
+            userStats[currentUser.id] = { reports: 0, restaurants: 0 };
+        }
+        userStats[currentUser.id].restaurants++;
+        localStorage.setItem('blueScanUserStats', JSON.stringify(userStats));
+        updateProfileDisplay();
+    }
+    
+    // Clear form
+    document.getElementById('restaurantName').value = '';
+    document.getElementById('restaurantLocation').value = '';
+    document.getElementById('restaurantSpecialty').value = '';
+    document.getElementById('restaurantSustainability').value = '';
+    document.getElementById('restaurantDescription').value = '';
+    
+    alert('🍽️ Restaurante cadastrado com sucesso! Obrigado por contribuir com nossa rede de restaurantes sustentáveis.');
+    
+    // Switch to restaurants tab
+    const restaurantNavItem = document.querySelector('.nav-item:nth-child(2)');
+    switchTab('restaurantes', restaurantNavItem);
+}
+
+function submitReport() {
+    const imgElement = document.querySelector("#photoPreview img");
+    const desc = document.getElementById('reportDescription').value;
+    
+    if (imgElement && imgElement.src) {
+        const feedback = {
+            img: imgElement.src,
+            text: desc || 'Ocorrência reportada pelo usuário',
+            timestamp: new Date().toLocaleString('pt-BR'),
+            user: currentUser ? currentUser.name : 'Usuário anônimo'
+        };
+        
+        feedbacks.unshift(feedback);
+        updateFeedbackGallery();
+        closeModal('reportModal');
+        
+        // Update user stats
+        if (currentUser) {
+            if (!userStats[currentUser.id]) {
+                userStats[currentUser.id] = { reports: 0, restaurants: 0 };
+            }
+            userStats[currentUser.id].reports++;
+            localStorage.setItem('blueScanUserStats', JSON.stringify(userStats));
+            updateProfileDisplay();
+        }
+        
+        // Show success message
+        alert('📸 Relatório enviado com sucesso! Obrigado por contribuir com o monitoramento oceânico.');
+        
+        // Switch to feedbacks tab
+        switchTab('feedbacks', document.querySelector('.nav-item:nth-child(6)'));
+    } else {
+        alert('⚠️ Por favor, adicione uma foto antes de enviar o relatório.');
+    }
+}
+
+function updateRestaurantCards() {
+    const container = document.getElementById('restaurantCards');
+    
+    if (restaurants.length === 0) {
+        container.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: rgba(255,255,255,0.6);">
+                <p>🍽️ Nenhum restaurante cadastrado ainda.</p>
+                <p>Use o botão "Cadastrar Restaurante" para adicionar o primeiro!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = restaurants.map(restaurant => {
+        const sustainabilityClass = restaurant.sustainability === 'Pesca responsável' || restaurant.sustainability === 'Aquicultura sustentável' ? 'status-good' : 'status-warning';
+        const icon = restaurant.specialty.toLowerCase().includes('camarão') ? '🦐' : 
+                    restaurant.specialty.toLowerCase().includes('peixe') ? '🐟' : '🍽️';
+        
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">${icon}</span>
+                    <h3 class="card-title">${restaurant.name}</h3>
+                </div>
+                <div class="card-content">
+                    <p><strong>📍 Localização:</strong> ${restaurant.location}</p>
+                    <p><strong>Especialidade:</strong> ${restaurant.specialty}</p>
+                    <p><strong>Avaliação:</strong> ${restaurant.rating}</p>
+                    ${restaurant.description !== 'Sem descrição adicional' ? `<p style="font-size: 0.9rem; opacity: 0.8; margin-top: 0.5rem;">${restaurant.description}</p>` : ''}
+                    <span class="status-indicator ${sustainabilityClass}">${restaurant.sustainability}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateFeedbackGallery() {
+    const gallery = document.getElementById('feedbackGallery');
+    
+    if (feedbacks.length === 0) {
+        gallery.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: rgba(255,255,255,0.6);">
+                <p>📷 Nenhum feedback com foto ainda.</p>
+                <p>Use o botão "Reportar" para enviar sua primeira ocorrência!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    gallery.innerHTML = feedbacks.map(feedback => `
+        <div class="feedback-item" ${feedback.needsComment ? 'style="border: 2px solid #C8A951; animation: feedbackPulse 2s infinite;"' : ''}>
+            <img src="${feedback.img}" alt="Feedback" class="feedback-img">
+            <div class="feedback-text">
+                ${feedback.needsComment ? 
+                    `<div class="comment-section">
+                        <textarea id="comment-${feedback.id}" placeholder="Adicione um comentário sobre esta foto..." 
+                                  style="width: 100%; padding: 0.5rem; border: 1px solid #C8A951; border-radius: 5px; 
+                                         background: rgba(255,255,255,0.1); color: white; font-family: inherit; 
+                                         font-size: 0.8rem; margin-bottom: 0.5rem; resize: vertical; min-height: 60px;"></textarea>
+                        <button onclick="addComment(${feedback.id})" 
+                                style="background: #C8A951; color: white; border: none; padding: 0.25rem 0.75rem; 
+                                       border-radius: 5px; font-size: 0.7rem; cursor: pointer; font-weight: 500;">
+                            💬 Adicionar Comentário
+                        </button>
+                    </div>` : 
+                    `<p>${feedback.text || 'Sem comentário'}</p>`
+                }
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+                    <small style="color: #C8A951; font-size: 0.7rem;">${feedback.user}</small>
+                    <small style="color: rgba(255,255,255,0.6); font-size: 0.7rem;">${feedback.timestamp}</small>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function addComment(feedbackId) {
+    const commentText = document.getElementById(`comment-${feedbackId}`).value.trim();
+    
+    if (!commentText) {
+        alert('⚠️ Por favor, digite um comentário antes de salvar.');
+        return;
+    }
+    
+    // Find and update the feedback
+    const feedbackIndex = feedbacks.findIndex(f => f.id === feedbackId);
+    if (feedbackIndex !== -1) {
+        feedbacks[feedbackIndex].text = commentText;
+        feedbacks[feedbackIndex].needsComment = false;
+        updateFeedbackGallery();
+        alert('💬 Comentário adicionado com sucesso!');
+    }
+}
+
+// Initialize displays
+updateRestaurantCards();
+updateFeedbackGallery();
+
+// Close modal when clicking outside
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('reportModal');
+    if (event.target === modal) {
+        closeModal('reportModal');
+    }
+});
+
+// Loading screen system
+function startLoadingSequence() {
+    const loadingSteps = [
+        { text: "🌊 Inicializando sistema oceânico...", duration: 800 },
+        { text: "🗺️ Carregando mapas das praias...", duration: 900 },
+        { text: "📊 Sincronizando dados em tempo real...", duration: 700 },
+        { text: "🐟 Conectando sensores marinhos...", duration: 800 },
+        { text: "🌡️ Calibrando medições ambientais...", duration: 600 },
+        { text: "📱 Preparando interface do usuário...", duration: 700 },
+        { text: "✅ Sistema pronto para uso!", duration: 500 }
+    ];
+    
+    let currentStep = 0;
+    let currentProgress = 0;
+    
+    const progressBar = document.getElementById('loadingBar');
+    const percentageElement = document.getElementById('loadingPercentage');
+    const stepsContainer = document.getElementById('loadingSteps');
+    
+    // Create floating particles
+    createLoadingParticles();
+    
+    function updateStep() {
+        if (currentStep < loadingSteps.length) {
+            const step = loadingSteps[currentStep];
+            
+            // Update step text
+            stepsContainer.innerHTML = `<div class="loading-step active">${step.text}</div>`;
+            
+            // Calculate target progress
+            const targetProgress = ((currentStep + 1) / loadingSteps.length) * 100;
+            
+            // Animate progress bar
+            animateProgress(currentProgress, targetProgress, step.duration);
+            currentProgress = targetProgress;
+            
+            currentStep++;
+            
+            setTimeout(updateStep, step.duration);
+        } else {
+            // Loading complete - transition to login screen
+            setTimeout(() => {
+                hideLoadingScreen();
+            }, 500);
+        }
+    }
+    
+    function animateProgress(from, to, duration) {
+        const startTime = Date.now();
+        
+        function animate() {
+            const elapsed = Date.now() - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            // Easing function for smooth animation
+            const easeOut = 1 - Math.pow(1 - progress, 3);
+            const currentValue = from + (to - from) * easeOut;
+            
+            progressBar.style.width = currentValue + '%';
+            percentageElement.textContent = Math.round(currentValue) + '%';
+            
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            }
+        }
+        
+        animate();
+    }
+    
+    // Start the loading sequence
+    setTimeout(updateStep, 500);
+}
+
+function createLoadingParticles() {
+    const particlesContainer = document.getElementById('loadingParticles');
+    const particleCount = 15;
+    
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        
+        // Random positioning and timing
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 8 + 's';
+        particle.style.animationDuration = (6 + Math.random() * 4) + 's';
+        
+        // Random size variation
+        const size = 2 + Math.random() * 4;
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        
+        particlesContainer.appendChild(particle);
+    }
+}
+
+function hideLoadingScreen() {
+    const loadingScreen = document.getElementById('loadingScreen');
+    loadingScreen.style.animation = 'fadeOut 1s ease-out forwards';
+    
+    setTimeout(() => {
+        loadingScreen.style.display = 'none';
+        // Always show login screen after loading, regardless of saved user
+        showLoginScreen();
+    }, 1000);
+}
+
+// Initialize app
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize beach map
+    initializeBeachMap();
+    
+    // Initialize profile photo upload
+    handleProfilePhotoUpload();
+    
+    // Start loading sequence immediately - no automatic login check
+    startLoadingSequence();
+});
+</script>
+
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96dfa7cef19ae2ab',t:'MTc1NDk5ODM4Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
